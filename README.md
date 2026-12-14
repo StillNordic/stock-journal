@@ -32,7 +32,7 @@
 - **Holdings.** Average cost, current value, unrealized and realized gains for each stock.
 - **Year summary.** Gains, losses, dividends and fees per year, ready for your tax return.
 - **Calculators.** How many shares you get for your money, target prices, position size, dividend yield and more.
-- **NOK, USD and EUR.** Totals in the currency you choose, with the exchange rate you used on each trade.
+- **Euro, dollar or krone.** Keep your journal in EUR, USD or NOK, show totals in any of them, and keep the exchange rate you used on each trade.
 - **Dark or light mode**, or match your computer.
 - **Your data, your files.** Import and export CSV, and back everything up as one file.
 - **Starts empty with a short guide**, or open the example to look around first.

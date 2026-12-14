@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock journal</title>
 <script>try{var t=localStorage.getItem("stockjournal.theme");if(t==="light"||(t==="system"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-look","light")}catch(e){}</script>
-<meta name="claude:search" content="A personal stock portfolio tracker and trade journal. Log buys, sells and dividends with date and time, commission fees, exchange rates and notes, then see holdings, returns in percent and amount, realized gains, currency effect and a price history chart, in NOK, USD or EUR. A yearly summary helps with the tax return. Stock calculators cover how many shares your money buys, profit, target price, average cost, dividend yield, commission, growth and position size. Backs up the tracker with its data as one file. Starts empty with a short guide. Dark or light mode.">
+<meta name="claude:search" content="A personal stock portfolio tracker and trade journal. Log buys, sells and dividends with date and time, commission fees, exchange rates and notes, then see holdings, returns in percent and amount, realized gains, currency effect and a price history chart, in EUR, USD or NOK. A yearly summary helps with the tax return. Stock calculators cover how many shares your money buys, profit, target price, average cost, dividend yield, commission, growth and position size. Backs up the tracker with its data as one file. Starts empty with a short guide. Dark or light mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -281,7 +281,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <claude-header>
  <svg class="mbrand" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="14" width="5" height="9" rx="1" fill="var(--claret)"/><rect x="10.5" y="8" width="5" height="15" rx="1" fill="var(--teal)"/><rect x="19" y="3" width="5" height="20" rx="1" fill="var(--ink)"/></svg>
  <h1 class="ptitle" id="ptitle">Overview</h1>
- <div class="seg" role="group" aria-label="Show amounts in" id="curSeg"><button type="button" data-c="NOK">NOK</button><button type="button" data-c="USD">USD</button><button type="button" data-c="EUR">EUR</button></div>
+ <div class="seg" role="group" aria-label="Show amounts in" id="curSeg"><button type="button" data-c="EUR">EUR</button><button type="button" data-c="USD">USD</button><button type="button" data-c="NOK">NOK</button></div>
  <button class="btn" id="addBtn" type="button" aria-label="New trade"><span aria-hidden="true">+</span><span class="lbl">New trade</span></button>
 </claude-header>
 
@@ -315,7 +315,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </section>
 
 <section class="view" id="v-holdings" hidden>
- <div class="vh"><p class="mute" style="max-width:76ch">Type today's price in the Price column. Each update is saved as a dated snapshot for the chart. Returns are in NOK terms, so they include currency gains and losses on USD and EUR shares. Prices aren't fetched live.</p></div>
+ <div class="vh"><p class="mute" style="max-width:76ch">Type today's price in the Price column. Each update is saved as a dated snapshot for the chart. Returns are in your home currency, so they include currency gains and losses on shares in other currencies. Prices aren't fetched live.</p></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Stock</th><th>Shares</th><th>Avg cost</th><th>Price</th><th>Value</th><th>Return</th><th>Return %</th><th>Banked</th></tr></thead><tbody id="hbody"></tbody><tfoot id="hfoot"></tfoot></table></div>
 </section>
 
@@ -332,7 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </section>
 
 <section class="view" id="v-years" hidden>
- <div class="vh"><p class="mute" style="max-width:72ch">Your results per calendar year, for the tax return. Pick NOK at the top for the Norwegian tax return. Gains use average cost with commission included and each trade's own exchange rate. Skjermingsfradrag and aksjesparekonto (ASK) rules are not applied, so check against your broker's yearly statement (årsoppgave).</p></div>
+ <div class="vh"><p class="mute" style="max-width:72ch">Your results per calendar year, for the tax return. Show amounts in your home currency (the switch at the top) for your tax return. Gains use average cost with commission included and each trade's own exchange rate. Local tax rules, such as tax-free allowances or special savings accounts, are not applied, so check against your broker's yearly statement.</p></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Year</th><th>Gains</th><th>Losses</th><th>Net from sales</th><th>Dividends, gross</th><th>Tax withheld</th><th>Commission</th><th>Trades</th></tr></thead><tbody id="ybody"></tbody></table></div>
  <div class="vh" style="margin-top:28px"><h2 id="yTitle">Details</h2><div class="acts"><select id="ySel" aria-label="Year to show"></select><button class="btn ghost sm" id="yCopy" type="button">Copy year</button></div></div>
  <div class="ygrid">
@@ -354,17 +354,20 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    <div class="seg" role="group" aria-label="Appearance" id="thSeg"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="system">Match computer</button></div>
   </div>
   <div class="panel">
-   <h2>Exchange rates</h2>
-   <p class="mute">Today's rates, used for market values and to show amounts in USD or EUR. Each trade keeps the rate from its own date, so your NOK return includes currency gains and losses. Defaults are approximate, so set today's rates.</p>
-   <label for="rUSD">1 USD in NOK<input id="rUSD" inputmode="decimal"></label>
-   <label for="rEUR">1 EUR in NOK<input id="rEUR" inputmode="decimal"></label>
+   <h2>Currencies</h2>
+   <p class="mute" id="homeTxt"></p>
+   <div class="seg" role="group" aria-label="Home currency" id="homeSeg"><button type="button" data-h="EUR">EUR</button><button type="button" data-h="USD">USD</button><button type="button" data-h="NOK">NOK</button></div>
+   <p class="mute">Today's exchange rates, used for market values and to show amounts in other currencies. Each trade keeps the rate from its own date, so your return includes currency gains and losses. Defaults are approximate, so set today's rates.</p>
+   <label for="rEUR" id="lrEUR"><span>1 EUR</span><input id="rEUR" inputmode="decimal"></label>
+   <label for="rUSD" id="lrUSD"><span>1 USD</span><input id="rUSD" inputmode="decimal"></label>
+   <label for="rNOK" id="lrNOK"><span>1 NOK</span><input id="rNOK" inputmode="decimal"></label>
    <p class="mute" id="rX"></p>
   </div>
   <div class="panel">
    <h2>Default commission</h2>
    <p class="mute">Pre-fills the fee when you log a buy or sell: the larger of the percentage and the minimum for that currency. You can always change it per trade.</p>
    <label for="pPct">Commission % of trade<input id="pPct" inputmode="decimal"></label>
-   <div class="trio"><label for="mNOK">Min NOK<input id="mNOK" inputmode="decimal"></label><label for="mUSD">Min USD<input id="mUSD" inputmode="decimal"></label><label for="mEUR">Min EUR<input id="mEUR" inputmode="decimal"></label></div>
+   <div class="trio"><label for="mEUR">Min EUR<input id="mEUR" inputmode="decimal"></label><label for="mUSD">Min USD<input id="mUSD" inputmode="decimal"></label><label for="mNOK">Min NOK<input id="mNOK" inputmode="decimal"></label></div>
   </div>
   <div class="panel" id="backup">
    <h2>Back up</h2>
@@ -380,7 +383,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    <h2>Your data</h2>
    <p id="saveInfo"></p>
    <div class="acts"><button class="btn ghost sm" id="dlBtn" type="button">Download CSV</button><button class="btn ghost sm" id="cpBtn" type="button">Copy CSV</button><label class="btn ghost sm" style="color:var(--ink)">Import CSV<input type="file" id="imp" accept=".csv,text/csv" hidden></label></div>
-   <p class="mute" style="font-size:14px">CSV columns: date, time, type, ticker, name, currency, shares, price, fee, fx, note. fx is NOK per 1 unit of the stock's currency on the trade date. Import adds rows to what you have.</p>
+   <p class="mute" style="font-size:14px">CSV columns: date, time, type, ticker, name, currency, shares, price, fee, fx, note. fx is what 1 unit of the stock's currency cost in your home currency on the trade date. Cash amounts are in your home currency. Import adds rows to what you have.</p>
    <div class="acts"><button class="btn ghost sm" id="guideSetup" type="button">Show the guide</button><button class="btn ghost sm dn" id="wipe" type="button">Delete all trades</button></div>
   </div>
  </div>
@@ -400,7 +403,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    <label for="fTime" id="lTime">Buy time<input type="time" id="fTime"></label>
    <label for="fTk" id="lTk">Stock ticker<input id="fTk" list="tkList" autocomplete="off" placeholder="EQNR, AAPL…" autocapitalize="characters"></label>
    <label for="fName" id="lName">Company name<input id="fName" placeholder="Equinor"></label>
-   <label for="fCur" id="lCur">Trades in<select id="fCur"><option>NOK</option><option>USD</option><option>EUR</option></select></label>
+   <label for="fCur" id="lCur">Trades in<select id="fCur"><option>EUR</option><option>USD</option><option>NOK</option></select></label>
    <label for="fQty" id="lQty">Shares<input id="fQty" inputmode="decimal"></label>
    <label for="fPrice" id="lPrice">Price per share<input id="fPrice" inputmode="decimal"></label>
    <label for="fFee" id="lFee">Commission<input id="fFee" inputmode="decimal"></label>
@@ -421,7 +424,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="fg">
    <label for="sName" class="full">Company name<input id="sName"></label>
    <label for="sPrice" id="lSPrice">Current price<input id="sPrice" inputmode="decimal"></label>
-   <label for="sCur">Trades in<select id="sCur"><option>NOK</option><option>USD</option><option>EUR</option></select></label>
+   <label for="sCur">Trades in<select id="sCur"><option>EUR</option><option>USD</option><option>NOK</option></select></label>
    <label for="sNote" class="full">Notes and plan<textarea id="sNote" rows="4" placeholder="Why you own it, price targets, what would make you sell"></textarea></label>
   </div>
   <h3 style="margin-top:16px">Trades</h3>
@@ -446,12 +449,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 const SRC=(()=>{try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('script,base,meta[http-equiv]').forEach(x=>{if(x.id!=='app'&&x.id!=='seed')x.remove()});return '<!DOCTYPE html>\n'+d.outerHTML}catch(e){return ''}})();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CURS=['NOK','USD','EUR'],SYM={NOK:'kr ',USD:'$',EUR:'€'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CURS=['EUR','USD','NOK'],SYM={NOK:'kr ',USD:'$',EUR:'€'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const LS='stockjournal.v1',LSC='stockjournal.calc.v1',VIEWS=['overview','holdings','journal','years','calculators','setup'];
 const nf=(a,b=a)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:a,maximumFractionDigits:b});
 const N0=nf(0),N1=nf(1),N2=nf(2),N4=nf(0,4);
 const num=v=>{v=String(v??'').trim().replace(/\s/g,'');if(v.includes(',')&&v.includes('.'))v=v.replace(/,/g,'');else v=v.replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
-const cur=()=>st.prefs.cur;
+const cur=()=>st.prefs.cur,hc=()=>st.prefs.home,HOME=()=>st.sample?'EUR':st.prefs.home,RATES=()=>st.sample?SR:st.prefs.rates,others=h=>CURS.filter(c=>c!==h);
 const money=(v,c=cur(),d=2,sign=false)=>(v<0&&Math.abs(v)>=.005?'−':sign&&v>=.005?'+':'')+SYM[c]+(d?N2:N0).format(Math.abs(v));
 const pc=(v,sign=true,d=N1)=>isFinite(v)?(v<0?'−':sign&&v>0?'+':'')+d.format(Math.abs(v*100))+'%':'—';
 const qf=v=>N4.format(v),n2=v=>N2.format(v);
@@ -465,14 +468,19 @@ const fdt=iso=>{const d=new Date(iso);return isNaN(d)?'':`${d.getDate()} ${MON[d
 const nid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isCash=ty=>ty==='deposit'||ty==='withdrawal';
 const nn=(v,d)=>v===''||v==null||!(+v>=0)?d:+v;
-function normPrefs(p){p=p||{};const r=p.rates||{},m=p.min||{};return{cur:CURS.includes(p.cur)?p.cur:'NOK',rates:{USD:+r.USD>0?+r.USD:10.2,EUR:+r.EUR>0?+r.EUR:11.85},pct:nn(p.pct,.05),min:{NOK:nn(m.NOK,29),USD:nn(m.USD,2.5),EUR:nn(m.EUR,2.5)},started:!!p.started,guided:!!p.guided,lastBackup:typeof p.lastBackup==='string'?p.lastBackup.slice(0,40):''}}
+const DEFR={EUR:1,USD:.86,NOK:.0844};
+const defRate=(c,h)=>c===h?1:+(DEFR[c]/DEFR[h]).toPrecision(4);
+// Home currency: what the journal keeps cash, returns and exchange rates in. New journals start in EUR;
+// journals saved before this setting existed were kept in NOK.
+function normPrefs(p){p=p||{};const home=CURS.includes(p.home)?p.home:Object.keys(p).length?'NOK':'EUR',r=p.rates||{},m=p.min||{},rates={};for(const c of CURS)rates[c]=c===home?1:+r[c]>0?+r[c]:defRate(c,home);return{home,cur:CURS.includes(p.cur)?p.cur:home,rates,pct:nn(p.pct,.05),min:{EUR:nn(m.EUR,2.5),USD:nn(m.USD,2.5),NOK:nn(m.NOK,29)},started:!!p.started,guided:!!p.guided,lastBackup:typeof p.lastBackup==='string'?p.lastBackup.slice(0,40):''}}
 
-const SS=[['EQNR','Equinor','NOK',262.4,'Core energy holding with a steady quarterly dividend. Add on dips below 240.'],['DNB','DNB Bank','NOK',238.6,'High payout ratio. Watch the interest rate path.'],['AAPL','Apple','USD',231.5,''],['MSFT','Microsoft','USD',468.2,'Cloud and AI growth. Long-term hold.'],['ASML','ASML Holding','EUR',712,'Chip equipment leader. Volatile, keep the position small.'],['NHY','Norsk Hydro','NOK',71.4,'Aluminium cycle trade. Closed for now.']];
-const ST=[['2025-02-14','buy','EQNR',40,248.5,29,'Starter position','09:14'],['2025-03-03','buy','AAPL',15,241.8,2.5,'','15:42'],['2025-04-22','buy','MSFT',8,372.4,2.5,'Bought after the April sell-off','16:05'],['2025-05-27','dividend','EQNR',40,3.9,0,'Quarterly dividend',''],['2025-06-10','buy','DNB',30,226,29,'','10:27'],['2025-06-18','buy','NHY',100,58.2,29,'Cyclical bet on aluminium prices','09:48'],['2025-08-14','dividend','AAPL',15,.26,.59,'15% US withholding tax',''],['2025-09-02','buy','ASML',3,641,2.5,'','11:03'],['2025-10-07','sell','NHY',100,72.8,29,'Took profit after the Q3 report','13:36'],['2025-11-20','buy','EQNR',20,236.1,29,'Averaged down','14:22'],['2026-02-26','sell','AAPL',5,262,2.5,'Trimmed to rebalance','17:55'],['2026-05-05','dividend','DNB',30,16.5,0,'Annual dividend',''],['2026-06-11','dividend','MSFT',8,.83,1,'',''],['2026-09-15','buy','MSFT',4,431,2.5,'','15:51'],['2026-11-24','dividend','EQNR',60,3.9,0,'','']];
-const SFX={1:11.15,2:10.45,6:10.2,7:11.7,10:10.05,12:9.95,13:10.1};
-const SN=[['2025-03-31',{EQNR:268,AAPL:222,MSFT:375},10.55,11.4],['2025-06-30',{EQNR:255,DNB:232,AAPL:205,MSFT:495,NHY:60},10.1,11.85],['2025-09-30',{EQNR:243,DNB:248,AAPL:254,MSFT:517,ASML:690,NHY:70},9.95,11.7],['2025-12-31',{EQNR:235,DNB:262,AAPL:271,MSFT:485,ASML:680},10.15,11.85],['2026-03-31',{EQNR:248,DNB:255,AAPL:240,MSFT:430,ASML:655},10.4,11.5],['2026-06-30',{EQNR:255,DNB:245,AAPL:225,MSFT:455,ASML:700},10.05,11.7],['2026-09-30',{EQNR:258,DNB:240,AAPL:228,MSFT:440,ASML:705},10.15,11.8]];
-const SD=[['2025-02-10','deposit',60000,'Opened the account'],['2025-04-15','deposit',50000,'Bonus'],['2025-08-28','deposit',20000,''],['2026-07-01','withdrawal',5000,'Summer holiday']];
-const sample=()=>({snaps:SN.map(r=>({d:r[0],prices:{...r[1]},rates:{USD:r[2],EUR:r[3]}})),stocks:Object.fromEntries(SS.map(r=>[r[0],{tk:r[0],name:r[1],cur:r[2],price:r[3],note:r[4]}])),trades:ST.map((r,i)=>({id:'s'+i,date:r[0],time:r[7],type:r[1],tk:r[2],qty:r[3],price:r[4],fee:r[5],fx:SFX[i]||1,note:r[6],at:i})).concat(SD.map((r,i)=>({id:'c'+i,date:r[0],time:'',type:r[1],tk:'',qty:1,price:r[2],fee:0,note:r[3],at:100+i})))});
+const SS=[['ASML','ASML Holding','EUR',748,'Chip equipment leader. Volatile, keep the position small.'],['SAP','SAP','EUR',214.6,'Core software holding. Averaging in slowly.'],['ALV','Allianz','EUR',362,'Steady dividend payer. Collect and hold.'],['AAPL','Apple','USD',231.5,''],['MSFT','Microsoft','USD',468.2,'Cloud and AI growth. Long-term hold.'],['MC','LVMH','EUR',560,'Luxury cycle trade. Closed for now.']];
+const ST=[['2025-02-14','buy','ASML',4,698,2.5,'Starter position','09:14'],['2025-02-20','buy','ALV',6,318,2.5,'Bought for the dividend','10:21'],['2025-03-03','buy','AAPL',15,241.8,2.5,'','15:42'],['2025-04-22','buy','MSFT',8,372.4,2.5,'Bought after the April sell-off','16:05'],['2025-05-12','dividend','ALV',6,15.4,24.37,'Annual dividend, German tax withheld',''],['2025-06-10','buy','SAP',8,256,2.5,'','10:27'],['2025-06-18','buy','MC',3,452,2.5,'Luxury bet after the sell-off','09:48'],['2025-08-14','dividend','AAPL',15,.26,.59,'15% US withholding tax',''],['2025-09-02','buy','ASML',2,641,2.5,'Added on the dip','11:03'],['2025-10-07','sell','MC',3,528,2.5,'Took profit after the Q3 report','13:36'],['2025-11-20','buy','SAP',4,236,2.5,'Averaged down','14:22'],['2026-02-26','sell','AAPL',5,262,2.5,'Trimmed to rebalance','17:55'],['2026-05-08','dividend','ALV',6,16.8,26.6,'Annual dividend',''],['2026-05-14','dividend','SAP',12,2.5,7.91,'',''],['2026-06-11','dividend','MSFT',8,.83,1,'',''],['2026-09-15','buy','MSFT',4,431,2.5,'','15:51']];
+const SFX={2:.96,3:.88,7:.86,11:.85,14:.86,15:.85};
+const SN=[['2025-03-31',{ASML:640,ALV:335,AAPL:222},.925,.0875],['2025-06-30',{ASML:655,ALV:345,AAPL:205,MSFT:495,SAP:258,MC:448},.853,.0845],['2025-09-30',{ASML:690,ALV:352,AAPL:254,MSFT:517,SAP:228,MC:520},.852,.0855],['2025-12-31',{ASML:700,ALV:365,AAPL:271,MSFT:485,SAP:210},.852,.0845],['2026-03-31',{ASML:690,ALV:355,AAPL:240,MSFT:430,SAP:205},.87,.0868],['2026-06-30',{ASML:725,ALV:370,AAPL:225,MSFT:455,SAP:218},.855,.0853],['2026-09-30',{ASML:735,ALV:360,AAPL:228,MSFT:440,SAP:212},.85,.0847]];
+const SD=[['2025-02-10','deposit',10000,'Opened the account'],['2025-04-15','deposit',6000,'Bonus'],['2025-08-28','deposit',3000,''],['2026-07-01','withdrawal',1000,'Summer holiday']];
+const SR={EUR:1,USD:.86,NOK:.0844};
+const sample=()=>({snaps:SN.map(r=>({d:r[0],prices:{...r[1]},rates:{USD:r[2],NOK:r[3]}})),stocks:Object.fromEntries(SS.map(r=>[r[0],{tk:r[0],name:r[1],cur:r[2],price:r[3],note:r[4]}])),trades:ST.map((r,i)=>({id:'s'+i,date:r[0],time:r[7],type:r[1],tk:r[2],qty:r[3],price:r[4],fee:r[5],fx:SFX[i]||1,note:r[6],at:i})).concat(SD.map((r,i)=>({id:'c'+i,date:r[0],time:'',type:r[1],tk:'',qty:1,price:r[2],fee:0,note:r[3],at:100+i})))});
 
 let st={prefs:normPrefs({}),sample:false,stocks:{},trades:[],snaps:[]};
 const NATIVE=window.stockjournal&&typeof window.stockjournal.load==='function'?window.stockjournal:null;
@@ -491,7 +499,8 @@ const delTrade=id=>{st.trades=st.trades.filter(x=>x.id!==id);return persist([{k:
 const putStock=s=>{st.stocks[s.tk]=s;return persist([{k:'s',id:s.tk,v:s}])};
 function savePrefs(key){pKeys.add(key);if(mode!=='db'){lsSave();return}clearTimeout(pT);pT=setTimeout(()=>{pT=null;if(!prefsReady)return;const body=JSON.parse(JSON.stringify(st.prefs));pChain=pChain.then(()=>dbw(()=>db.doc(base+'/prefs').set(body)))},500)}
 let snT=null;
-function snapToday(){if(st.sample)return;const d=today(),prices={};for(const s of Object.values(st.stocks))if(+s.price>0)prices[s.tk]=+s.price;const n={d,prices,rates:{USD:st.prefs.rates.USD,EUR:st.prefs.rates.EUR}};st.snaps=st.snaps||[];const i=st.snaps.findIndex(x=>x.d===d);if(i<0)st.snaps.push(n);else st.snaps[i]=n;render();clearTimeout(snT);snT=setTimeout(()=>persist([{k:'n',id:d,v:n}]),1200)}
+function snapToday(){if(st.sample)return;const d=today(),prices={};for(const s of Object.values(st.stocks))if(+s.price>0)prices[s.tk]=+s.price;const n={d,prices,rates:Object.fromEntries(others(st.prefs.home).map(c=>[c,st.prefs.rates[c]]))};st.snaps=st.snaps||[];const i=st.snaps.findIndex(x=>x.d===d);if(i<0)st.snaps.push(n);else st.snaps[i]=n;render();clearTimeout(snT);snT=setTimeout(()=>persist([{k:'n',id:d,v:n}]),1200)}
+function setHome(h){const p=st.prefs;if(!CURS.includes(h)||h===p.home)return;const asDef=CURS.every(c=>Math.abs((p.rates[c]||0)-defRate(c,p.home))<1e-9),k=p.rates[h]||1;for(const c of CURS)p.rates[c]=asDef?defRate(c,h):c===h?1:+((p.rates[c]||1)/k).toPrecision(6);p.home=h;p.cur=h;['home','rates','cur'].forEach(k=>savePrefs(k))}
 function leaveSample(){st.sample=false;st.trades=[];st.stocks={};st.snaps=[];st.prefs.started=true;savePrefs('started')}
 
 let dbT=[],dbS={},dbN=[],gotT=false,gotS=false;
@@ -517,17 +526,17 @@ async function connect(){
 const tkey=t=>t.date+' '+(t.time||'');
 const sorted=()=>[...st.trades].sort((a,b)=>tkey(a)<tkey(b)?-1:tkey(a)>tkey(b)?1:(a.at||0)-(b.at||0));
 function compute(){
- const R={NOK:1,USD:st.prefs.rates.USD,EUR:st.prefs.rates.EUR},D=R[cur()],toD=n=>n/D,cv=(a,c)=>a*R[c]/D,fx=(t,c)=>c==='NOK'?1:+t.fx>0?+t.fx:R[c];
+ const HM=HOME(),RT=RATES(),R={};for(const c of CURS)R[c]=c===HM?1:+RT[c]>0?+RT[c]:DEFR[c]/DEFR[HM];const D=R[cur()],toD=n=>n/D,cv=(a,c)=>a*R[c]/D,fx=(t,c)=>c===HM?1:+t.fx>0?+t.fx:R[c];
  const H={},tl=[],G={},Y={},S=[],DV=[],LP={},LR={},CF=[],CFC=[];let cashN=0,depN=0,dIn=0,dOut=0,hasCash=false;
  const snaps=(st.snaps||[]).filter(n=>n&&typeof n.d==='string'&&n.prices).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let si=0;
- const point=(d,snap)=>{let basis=0,banked=0,val=0;for(const k in H){const h=H[k];basis+=h.costN;banked+=h.realN+h.divN;if(h.sh>0)val+=h.sh*(LP[k]||0)*(h.cur==='NOK'?1:LR[h.cur]||R[h.cur])}const o={d,basis:toD(basis),banked:toD(banked),value:toD(val),cash:toD(cashN),dep:toD(depN)},l=tl[tl.length-1];if(l&&l.d===d){Object.assign(l,o);if(snap)l.snap=1}else{if(snap)o.snap=1;tl.push(o)}};
- const take=n=>{for(const k in n.prices)if(+n.prices[k]>0)LP[k]=+n.prices[k];const r=n.rates||{};for(const c of ['USD','EUR'])if(+r[c]>0)LR[c]=+r[c];if(tl.length)point(n.d,1)};
+ const point=(d,snap)=>{let basis=0,banked=0,val=0;for(const k in H){const h=H[k];basis+=h.costN;banked+=h.realN+h.divN;if(h.sh>0)val+=h.sh*(LP[k]||0)*(h.cur===HM?1:LR[h.cur]||R[h.cur])}const o={d,basis:toD(basis),banked:toD(banked),value:toD(val),cash:toD(cashN),dep:toD(depN)},l=tl[tl.length-1];if(l&&l.d===d){Object.assign(l,o);if(snap)l.snap=1}else{if(snap)o.snap=1;tl.push(o)}};
+ const take=n=>{for(const k in n.prices)if(+n.prices[k]>0)LP[k]=+n.prices[k];const r=n.rates||{};for(const c of CURS)if(c!==HM&&+r[c]>0)LR[c]=+r[c];if(tl.length)point(n.d,1)};
  for(const t of sorted()){
   while(si<snaps.length&&snaps[si].d<t.date)take(snaps[si++]);
   if(isCash(t.type)){const a=+t.price||0;hasCash=true;if(t.type==='deposit'){cashN+=a;depN+=a;dIn+=a}else{cashN-=a;depN-=a;dOut+=a}CFC.push({d:t.date,v:toD(t.type==='deposit'?a:-a)});point(t.date);continue}
-  const c=st.stocks[t.tk]?.cur||'NOK',q=+t.qty||0,p=+t.price||0,f=+t.fee||0,x=fx(t,c),y=t.date.slice(0,4);
+  const c=st.stocks[t.tk]?.cur||HM,q=+t.qty||0,p=+t.price||0,f=+t.fee||0,x=fx(t,c),y=t.date.slice(0,4);
   const h=H[t.tk]||(H[t.tk]={tk:t.tk,cur:c,sh:0,cost:0,costN:0,real:0,realN:0,div:0,divN:0,tax:0,taxN:0,fees:0,feesN:0,inv:0,invN:0});
-  const yr=Y[y]||(Y[y]={gain:0,loss:0,divG:0,tax:0,fees:0,n:0});yr.n++;if(c!=='NOK')LR[c]=x;
+  const yr=Y[y]||(Y[y]={gain:0,loss:0,divG:0,tax:0,fees:0,n:0});yr.n++;if(c!==HM)LR[c]=x;
   if(t.type==='buy'){h.sh+=q;h.cost+=q*p+f;h.costN+=(q*p+f)*x;h.inv+=q*p+f;h.invN+=(q*p+f)*x;h.fees+=f;h.feesN+=f*x;yr.fees+=toD(f*x);cashN-=(q*p+f)*x;CF.push({d:t.date,v:toD((q*p+f)*x)});LP[t.tk]=p}
   else if(t.type==='sell'){const q2=Math.min(q,h.sh),part=h.sh?q2/h.sh:0,cO=h.cost*part,cN=h.costN*part,fr=q?f*q2/q:0,g=q2*p-fr-cO,gN=(q2*p-fr)*x-cN;
    h.real+=g;h.realN+=gN;h.cost-=cO;h.costN-=cN;h.sh-=q2;h.fees+=f;h.feesN+=f*x;yr.fees+=toD(f*x);if(h.sh<1e-9){h.sh=0;h.cost=0;h.costN=0}
@@ -543,7 +552,7 @@ function compute(){
   T.value+=h.vD;T.basis+=toD(h.costN);T.real+=toD(h.realN);T.div+=toD(h.divN);T.tax+=toD(h.taxN);T.fees+=toD(h.feesN);T.inv+=toD(h.invN);T.fx+=h.fxD;if(h.sh>0)T.open++;return h});
  T.un=T.value-T.basis;T.total=T.un+T.real+T.div;T.pct=T.inv?T.total/T.inv:0;
  T.hasCash=hasCash;T.cashN=cashN;T.cash=toD(cashN);T.dep=toD(depN);T.dIn=toD(dIn);T.dOut=toD(dOut);T.bal=T.value+T.cash;T.gainAll=T.bal-T.dep;
- C={H,list,tl,T,G,cv,R,toD,fx,Y,S,DV,CF,CFC};
+ C={H,list,tl,T,G,cv,R,toD,fx,Y,S,DV,CF,CFC,HM};
 }
 const held=(tk,skip)=>{let sh=0;for(const t of sorted()){if(t.tk!==tk||t.id===skip)continue;if(t.type==='buy')sh+=+t.qty;else if(t.type==='sell')sh=Math.max(0,sh-t.qty)}return sh};
 
@@ -559,7 +568,7 @@ function renderTop(){const T=C.T,n=st.trades.length;$('#flag').hidden=!st.sample
   $('#lede').innerHTML=`<span class="${cls(R.g)}">${money(R.g,cur(),2,true)} (${pc(R.p)})</span> <span class="mute">${R.label}</span>`;
   $('#rng').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===RANGE))}
  const k=(l,v,s,c='')=>`<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s ${c}">${s}</div></div>`;
- $('#kpis').innerHTML=k('Market value',money(T.value,cur(),0),`<span class="mute">${T.open} holding${T.open===1?'':'s'}</span>`)+k('Unrealized return',money(T.un,cur(),0,true),pc(T.basis?T.un/T.basis:0),cls(T.un))+k('Realized from sales',money(T.real,cur(),0,true),'<span class="mute">after fees</span>',cls(T.real))+k('Dividends received',money(T.div,cur(),0),`<span class="mute">${money(T.tax,cur(),0)} tax withheld</span>`)+k('Currency effect',money(T.fx,cur(),0,true),'<span class="mute">on USD and EUR shares held</span>',cls(T.fx))+k('Commission paid',money(T.fees,cur(),0),`<span class="mute">${pc(T.inv?T.fees/T.inv:0,false,N2)} of money put in</span>`)}
+ $('#kpis').innerHTML=k('Market value',money(T.value,cur(),0),`<span class="mute">${T.open} holding${T.open===1?'':'s'}</span>`)+k('Unrealized return',money(T.un,cur(),0,true),pc(T.basis?T.un/T.basis:0),cls(T.un))+k('Realized from sales',money(T.real,cur(),0,true),'<span class="mute">after fees</span>',cls(T.real))+k('Dividends received',money(T.div,cur(),0),`<span class="mute">${money(T.tax,cur(),0)} tax withheld</span>`)+k('Currency effect',money(T.fx,cur(),0,true),`<span class="mute">on ${[...new Set(C.list.filter(h=>h.sh>0&&h.cur!==C.HM).map(h=>h.cur))].join(' and ')||'foreign'} shares held</span>`,cls(T.fx))+k('Commission paid',money(T.fees,cur(),0),`<span class="mute">${pc(T.inv?T.fees/T.inv:0,false,N2)} of money put in</span>`)}
 function renderAlloc(){const open=C.list.filter(h=>h.sh>0).sort((a,b)=>b.vD-a.vD),T=C.T,el=$('#alloc'),cOn=T.hasCash&&T.cash>.005,den=cOn?T.bal:T.value;
  $('#allocNote').textContent=cOn?'Share of total balance':open.length?'Share, value, return':'';
  el.classList.toggle('anim',firstAlloc&&open.length>0);if(open.length)firstAlloc=false;
@@ -573,7 +582,7 @@ function renderBal(){const T=C.T,el=$('#balP'),n=st.trades.length;el.hidden=!n;i
  <div class="bgrid">${f('<i class="dot ds"></i>In stocks',money(stk,cur(),0),neg?'':sh(stk))}${f('<i class="dot dc"></i>Cash left',money(cs,cur(),0),neg?'More went into stocks than you have deposited. Log all your deposits.':sh(cs),neg?'dn':'')}${f('Money put in',money(T.dep,cur(),0),T.dOut>0?`${money(T.dIn,cur(),0)} in, ${money(T.dOut,cur(),0)} out`:'What you have deposited')}${f('Total gain',money(g,cur(),0,true),T.dep>0?`<span class="${cls(g)}">${pc(g/T.dep)}</span> on what you put in`:'',cls(g))}</div>`}
 function renderRecent(){const rows=sorted().reverse().slice(0,6);
  $('#recent').innerHTML=rows.length?rows.map(t=>{if(isCash(t.type)){const a=C.toD(+t.price)*(t.type==='deposit'?1:-1);return `<button class="ra" type="button" data-ed="${esc(t.id)}"><span class="badge b-${esc(t.type)}">${t.type==='deposit'?'Deposit':'Withdrawal'}</span><span class="rt"><b>Cash ${t.type==='deposit'?'in':'out'}</b><small>${fd(t.date)}${t.note?' · '+esc(t.note):''}</small></span><span class="${a<0?'':'up'}">${money(a,cur(),0,true)}</span></button>`}
-  const c=st.stocks[t.tk]?.cur||'NOK',q=+t.qty,p=+t.price,f=+t.fee||0,cash=C.toD((t.type==='buy'?-(q*p+f):q*p-f)*C.fx(t,c));
+  const c=st.stocks[t.tk]?.cur||C.HM,q=+t.qty,p=+t.price,f=+t.fee||0,cash=C.toD((t.type==='buy'?-(q*p+f):q*p-f)*C.fx(t,c));
   return `<button class="ra" type="button" data-ed="${esc(t.id)}"><span class="badge b-${esc(t.type)}">${t.type==='buy'?'Buy':t.type==='sell'?'Sell':'Dividend'}</span><span class="rt"><b>${esc(t.tk)}</b><small>${qf(q)} × ${money(p,c)} · ${fd(t.date)}</small></span><span class="${cash<0?'':'up'}">${money(cash,cur(),0,true)}</span></button>`}).join('')+`<a class="more" href="#journal">See all in the journal</a>`:'<p class="empty">Your trades show up here.</p>'}
 const LSR='stockjournal.range',RANGES={'1M':'past month','3M':'past 3 months','6M':'past 6 months','YTD':'this year','1Y':'past year','ALL':'since you started'};
 let RANGE='ALL',CG=null;try{const r=localStorage.getItem(LSR);if(RANGES[r])RANGE=r}catch(e){}
@@ -617,10 +626,10 @@ function renderJournal(){const q=$('#jq').value.trim().toLowerCase(),ty=$('#jt')
  if(ys.dataset.k!==years.join()){ys.dataset.k=years.join();ys.innerHTML='<option value="">All years</option>'+years.map(y=>`<option${y===yr?' selected':''}>${esc(y)}</option>`).join('')}
  const all=sorted().reverse(),rows=all.filter(t=>(!ty||t.type===ty)&&(!yr||t.date.startsWith(yr))&&(!q||(isCash(t.type)?'cash '+t.type+' '+(t.note||''):t.tk+' '+(st.stocks[t.tk]?.name||'')+' '+(t.note||'')).toLowerCase().includes(q)));
  $('#jcount').textContent=st.trades.length?`Showing ${rows.length} of ${st.trades.length} entries`:'';
- $('#jbody').innerHTML=rows.length?rows.map(t=>{if(isCash(t.type)){const a=+t.price,ca=C.toD(a)*(t.type==='deposit'?1:-1);return `<tr><td data-l="Date">${fd(t.date)}${t.time?` <span class="mute">${esc(t.time)}</span>`:''}</td><td data-l="Type"><span class="badge b-${esc(t.type)}">${t.type==='deposit'?'Deposit':'Withdrawal'}</span></td><td data-l="Stock"><span class="mute">Cash</span></td><td data-l="Shares" class="mute">—</td><td data-l="Amount">${money(a,'NOK')}</td><td data-l="Fee" class="mute">—</td><td data-l="Cash" class="${ca<0?'':'up'}">${money(ca,cur(),2,true)}</td><td data-l="Result"><span class="mute">—</span></td><td data-l="Note" class="note">${esc(t.note)}</td><td data-l=""><div class="rowacts"><button class="btn ghost sm" type="button" data-ed="${esc(t.id)}">Edit</button></div></td></tr>`}const c=st.stocks[t.tk]?.cur||'NOK',q2=+t.qty,p=+t.price,f=+t.fee||0,cash=C.toD((t.type==='buy'?-(q2*p+f):q2*p-f)*C.fx(t,c)),g=C.G[t.id];
+ $('#jbody').innerHTML=rows.length?rows.map(t=>{if(isCash(t.type)){const a=+t.price,ca=C.toD(a)*(t.type==='deposit'?1:-1);return `<tr><td data-l="Date">${fd(t.date)}${t.time?` <span class="mute">${esc(t.time)}</span>`:''}</td><td data-l="Type"><span class="badge b-${esc(t.type)}">${t.type==='deposit'?'Deposit':'Withdrawal'}</span></td><td data-l="Stock"><span class="mute">Cash</span></td><td data-l="Shares" class="mute">—</td><td data-l="Amount">${money(a,C.HM)}</td><td data-l="Fee" class="mute">—</td><td data-l="Cash" class="${ca<0?'':'up'}">${money(ca,cur(),2,true)}</td><td data-l="Result"><span class="mute">—</span></td><td data-l="Note" class="note">${esc(t.note)}</td><td data-l=""><div class="rowacts"><button class="btn ghost sm" type="button" data-ed="${esc(t.id)}">Edit</button></div></td></tr>`}const c=st.stocks[t.tk]?.cur||C.HM,q2=+t.qty,p=+t.price,f=+t.fee||0,cash=C.toD((t.type==='buy'?-(q2*p+f):q2*p-f)*C.fx(t,c)),g=C.G[t.id];
   const res=t.type==='sell'&&g?`<span class="${cls(g.g)}">${money(g.g,cur(),2,true)} <small>${pc(g.p)}</small></span>`:t.type==='dividend'&&g?`<span class="up">${money(g.g,cur(),2,true)} payout</span>`:'<span class="mute">—</span>';
   return `<tr><td data-l="Date">${fd(t.date)}${t.time?` <span class="mute">${esc(t.time)}</span>`:''}</td><td data-l="Type"><span class="badge b-${esc(t.type)}">${t.type==='buy'?'Buy':t.type==='sell'?'Sell':'Dividend'}</span></td><td data-l="Stock"><b>${esc(t.tk)}</b></td><td data-l="Shares">${qf(q2)}</td><td data-l="${t.type==='dividend'?'Per share':'Price'}">${money(p,c)}</td><td data-l="${t.type==='dividend'?'Tax':'Fee'}">${money(f,c)}</td><td data-l="Cash" class="${cash<0?'':'up'}">${money(cash,cur(),2,true)}</td><td data-l="Result">${res}</td><td data-l="Note" class="note">${esc(t.note)}</td><td data-l=""><div class="rowacts"><button class="btn ghost sm" type="button" data-ed="${esc(t.id)}">Edit</button></div></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${st.trades.length?'No entries match these filters.':'No trades yet. Use New trade to log a buy, sell or dividend.'}</td></tr>`}
-function renderSetup(){$('#diskInfo').hidden=mode!=='disk';$('#diskActs').hidden=!(NATIVE&&mode==='disk');if(NATIVE&&mode==='disk'){const di=$('#diskInfo');if(di.dataset.dir!==diskDir){di.dataset.dir=diskDir;di.innerHTML=`Your journal is saved on this computer in <b>${esc(diskDir)}</b>, as journal.json, with a copy from each day in its backups folder. Use Change folder to keep it in a cloud drive folder, so it is backed up by itself.`}}const p=st.prefs,set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};set('#rUSD',p.rates.USD);set('#rEUR',p.rates.EUR);set('#pPct',p.pct);CURS.forEach(c=>set('#m'+c,p.min[c]));const lb=st.prefs.lastBackup,days=lb?Math.floor((Date.now()-Date.parse(lb))/864e5):0,ago=days<=0?'today':days===1?'yesterday':days+' days ago';$('#bkInfo').textContent=lb?`Last backup: ${fdt(lb)} (${ago}).`:'No backup saved yet.';$('#bkLink').textContent=lb?`Back up (last ${ago})`:'Back up';$('#rX').textContent=`So 1 EUR = ${N4.format(p.rates.EUR/p.rates.USD)} USD and 1 USD = ${N4.format(p.rates.USD/p.rates.EUR)} EUR.`}
+function renderSetup(){$('#diskInfo').hidden=mode!=='disk';$('#diskActs').hidden=!(NATIVE&&mode==='disk');if(NATIVE&&mode==='disk'){const di=$('#diskInfo');if(di.dataset.dir!==diskDir){di.dataset.dir=diskDir;di.innerHTML=`Your journal is saved on this computer in <b>${esc(diskDir)}</b>, as journal.json, with a copy from each day in its backups folder. Use Change folder to keep it in a cloud drive folder, so it is backed up by itself.`}}const p=st.prefs,set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};CURS.forEach(c=>{set('#r'+c,p.rates[c]);$('#lr'+c).hidden=c===p.home;$('#lr'+c).firstChild.textContent=`1 ${c} in ${p.home}`});{const own=st.trades.length&&!st.sample;$('#homeSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===p.home);b.disabled=!!own&&b.dataset.h!==p.home});$('#homeTxt').innerHTML=own?`Your journal is kept in <b>${p.home}</b>: your cash, returns and tax summary. To use another home currency, start a new journal.`:'Your home currency is the one your money is in. Your cash, returns and tax summary are kept in it.'}set('#pPct',p.pct);CURS.forEach(c=>set('#m'+c,p.min[c]));const lb=st.prefs.lastBackup,days=lb?Math.floor((Date.now()-Date.parse(lb))/864e5):0,ago=days<=0?'today':days===1?'yesterday':days+' days ago';$('#bkInfo').textContent=lb?`Last backup: ${fdt(lb)} (${ago}).`:'No backup saved yet.';$('#bkLink').textContent=lb?`Back up (last ${ago})`:'Back up';{const [a,b]=others(p.home);$('#rX').textContent=`So 1 ${a} = ${N4.format(p.rates[a]/p.rates[b])} ${b} and 1 ${b} = ${N4.format(p.rates[b]/p.rates[a])} ${a}.`}}
 function status(){const m=st.sample?'Example data shown. Nothing is saved until you log a trade.':netMsg||(mode==='db'?'Saved to your Claude account, private to you.':mode==='wait'?'Connecting to your saved journal…':mode==='disk'?(NATIVE?'Saved on this computer.':'Saved on this computer, in data\\journal.json.'):mode==='open'?'Opening your journal…':seedAt?`This is a backup copy from ${fdt(seedAt)}. Changes are saved in this browser only.`:'Saved in this browser only.');$('#save').textContent=m;$('#saveInfo').textContent=m}
 
 let yPick='';
@@ -638,9 +647,9 @@ function whereSaved(){return mode==='disk'&&NATIVE?[`Everything you do is saved 
  :mode==='db'||mode==='wait'?['Everything you do is saved to your Claude account, private to you.','For a copy of your own, use <b>Back up</b> in Setup now and then.']
  :['Everything you do is saved in this browser on this computer.','Use <b>Back up</b> in Setup now and then, so a copy is safe if the browser is cleared.']}
 function drawGuide(){const p=st.prefs,last=gi===GN-1,mine=st.trades.length&&!st.sample;let h='';
- if(gi===0)h=`<svg class="glogo" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="14" width="5" height="9" rx="1" fill="var(--claret)"/><rect x="10.5" y="8" width="5" height="15" rx="1" fill="var(--teal)"/><rect x="19" y="3" width="5" height="20" rx="1" fill="var(--ink)"/></svg><h2 id="gTitle">Welcome to your stock journal</h2><p>Log every buy, sale and dividend here. The journal keeps track of what you own, what it cost and what you have earned, after fees, tax and currency moves.</p><p>Which currency do you want your totals in?</p><div class="seg" role="group" aria-label="Show amounts in" id="gCur">${CURS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${p.cur===c}">${c}</button>`).join('')}</div><p class="gnote" style="margin:10px 0 0">You can switch any time at the top of the page.</p>`;
- else if(gi===1)h=`<h2 id="gTitle">Set your fees and exchange rates</h2><p>These fill in the numbers for you when you log a trade. You can change them later in Setup.</p><div class="fg"><label for="gPct">Commission, % of trade<input id="gPct" inputmode="decimal" value="${p.pct}"></label><label for="gMin">Minimum commission (NOK)<input id="gMin" inputmode="decimal" value="${p.min.NOK}"></label><label for="gUSD">1 USD in NOK<input id="gUSD" inputmode="decimal" value="${p.rates.USD}"></label><label for="gEUR">1 EUR in NOK<input id="gEUR" inputmode="decimal" value="${p.rates.EUR}"></label></div><p class="gnote" style="margin:0">Your broker's price list shows the commission. The rates start as rough values, so set today's.</p>`;
- else if(gi===2)h=`<h2 id="gTitle">Log what you do</h2><ul class="gl"><li><span class="badge b-buy">Buy</span><span>Press <b>New trade</b> and enter the stock, number of shares, price, date and time. The commission fills in by itself.</span></li><li><span class="badge b-sell">Sell</span><span>Log a sale the same way. The journal works out your gain from what you paid on average.</span></li><li><span class="badge b-dividend">Dividend</span><span>Log each payout with any tax withheld, so the amount you kept is right.</span></li><li><span class="badge b-deposit">Cash</span><span>Log money you put in or take out under <b>Cash</b>, and you see the cash you have left and your total balance.</span></li><li><span class="badge gfx">USD, EUR</span><span>For foreign stocks, enter the exchange rate on the day. Your NOK return then includes currency gains and losses.</span></li></ul>`;
+ if(gi===0)h=`<svg class="glogo" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="14" width="5" height="9" rx="1" fill="var(--claret)"/><rect x="10.5" y="8" width="5" height="15" rx="1" fill="var(--teal)"/><rect x="19" y="3" width="5" height="20" rx="1" fill="var(--ink)"/></svg><h2 id="gTitle">Welcome to your stock journal</h2><p>Log every buy, sale and dividend here. The journal keeps track of what you own, what it cost and what you have earned, after fees, tax and currency moves.</p>${mine?`<p>Which currency do you want your totals in?</p><div class="seg" role="group" aria-label="Show amounts in" id="gCur">${CURS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${p.cur===c}">${c}</button>`).join('')}</div><p class="gnote" style="margin:10px 0 0">You can switch any time at the top of the page.</p>`:`<p>Which currency is your money in?</p><div class="seg" role="group" aria-label="Home currency" id="gHome">${CURS.map(c=>`<button type="button" data-h="${c}" aria-pressed="${p.home===c}">${c}</button>`).join('')}</div><p class="gnote" style="margin:10px 0 0">Your cash, returns and tax summary are kept in this currency. You can still show totals in the others at the top of the page.</p>`}`;
+ else if(gi===1)h=`<h2 id="gTitle">Set your fees and exchange rates</h2><p>These fill in the numbers for you when you log a trade. You can change them later in Setup.</p><div class="fg"><label for="gPct">Commission, % of trade<input id="gPct" inputmode="decimal" value="${p.pct}"></label><label for="gMin">Minimum commission (${p.home})<input id="gMin" inputmode="decimal" value="${p.min[p.home]}"></label>${others(p.home).map(c=>`<label for="gR${c}">1 ${c} in ${p.home}<input id="gR${c}" inputmode="decimal" value="${p.rates[c]}"></label>`).join('')}</div><p class="gnote" style="margin:0">Your broker's price list shows the commission. The rates start as rough values, so set today's.</p>`;
+ else if(gi===2)h=`<h2 id="gTitle">Log what you do</h2><ul class="gl"><li><span class="badge b-buy">Buy</span><span>Press <b>New trade</b> and enter the stock, number of shares, price, date and time. The commission fills in by itself.</span></li><li><span class="badge b-sell">Sell</span><span>Log a sale the same way. The journal works out your gain from what you paid on average.</span></li><li><span class="badge b-dividend">Dividend</span><span>Log each payout with any tax withheld, so the amount you kept is right.</span></li><li><span class="badge b-deposit">Cash</span><span>Log money you put in or take out under <b>Cash</b>, and you see the cash you have left and your total balance.</span></li><li><span class="badge gfx">${others(p.home).join(', ')}</span><span>For stocks in another currency, enter the exchange rate on the day. Your ${p.home} return then includes currency gains and losses.</span></li></ul>`;
  else if(gi===3)h=`<h2 id="gTitle">Keep it up to date</h2><ul class="gl"><li><span class="gk">Holdings</span><span>Prices aren't fetched live. Type today's price now and then, and each update is saved for the chart.</span></li><li><span class="gk">Journal</span><span>Every trade and note. Search, filter and edit.</span></li><li><span class="gk">Years</span><span>Gains, losses, dividends and fees per year, for your tax return.</span></li><li><span class="gk">Calculators</span><span>How many shares your money buys, profit, target price and more.</span></li></ul>`;
  else{const w=whereSaved();h=`<h2 id="gTitle">Your journal stays yours</h2><p>${w[0]}</p><p>${w[1]}</p>${st.trades.length?'':'<p style="margin:0">Want to look around first? <button class="link" type="button" id="gEx">Show an example portfolio</button></p>'}`}
  $('#gBody').innerHTML=h;$('#gStep').textContent=`Step ${gi+1} of ${GN}`;$('#gBar').innerHTML=Array.from({length:GN},(_,i)=>`<i${i<=gi?' class="on"':''}></i>`).join('');
@@ -653,9 +662,9 @@ $('#gdlg').addEventListener('close',()=>{if(!st.prefs.guided){st.prefs.guided=tr
 $('#gNext').addEventListener('click',()=>{if(gi<GN-1){gi++;drawGuide();$('#gNext').focus();return}const mine=st.trades.length&&!st.sample;$('#gdlg').close();if(!mine)openTrade()});
 $('#gBack').addEventListener('click',()=>{if(gi>0){gi--;drawGuide()}});
 $('#gSkip').addEventListener('click',()=>$('#gdlg').close());
-$('#gBody').addEventListener('click',e=>{const b=e.target.closest('#gCur button');if(b){st.prefs.cur=b.dataset.c;savePrefs('cur');render();drawGuide();return}if(e.target.closest('#gEx')){$('#gdlg').close();showExample()}});
+$('#gBody').addEventListener('click',e=>{const hb=e.target.closest('#gHome button');if(hb){if(!(st.trades.length&&!st.sample))setHome(hb.dataset.h);render();drawGuide();return}const b=e.target.closest('#gCur button');if(b){st.prefs.cur=b.dataset.c;savePrefs('cur');render();drawGuide();return}if(e.target.closest('#gEx')){$('#gdlg').close();showExample()}});
 $('#gBody').addEventListener('change',e=>{const t=e.target,v=num(t.value),p=st.prefs;let key=null;
- if(t.id==='gPct'&&v>=0){p.pct=v;key='pct'}else if(t.id==='gMin'&&v>=0){p.min.NOK=v;key='min'}else if(t.id==='gUSD'&&v>0){p.rates.USD=v;key='rates'}else if(t.id==='gEUR'&&v>0){p.rates.EUR=v;key='rates'}
+ if(t.id==='gPct'&&v>=0){p.pct=v;key='pct'}else if(t.id==='gMin'&&v>=0){p.min[p.home]=v;key='min'}else if(/^gR[A-Z]{3}$/.test(t.id)&&v>0&&t.id.slice(2)!==p.home){p.rates[t.id.slice(2)]=v;key='rates'}
  if(key){savePrefs(key);render()}else drawGuide()});
 
 /* ---------- toast & confirm ---------- */
@@ -668,7 +677,7 @@ function ask(msg,yes='Delete'){return new Promise(res=>{const d=$('#cdlg');$('#c
 let ed=null,ttype='buy',feeTouched=false,fxTouched=false;
 const F=k=>$('#f'+k);
 function openTrade(t,tk,kind){ed=t||null;ttype=t?.type||kind||'buy';feeTouched=!!t;$('#tdTitle').textContent=t?'Edit trade':'New trade';
- F('Date').value=t?.date||today();F('Time').value=t?(t.time||''):nowT();F('Tk').value=t?.tk||tk||'';F('Name').value='';delete F('Qty').dataset.auto;F('Qty').value=t?String(t.qty):'';F('Price').value=t?String(t.price):'';F('Fee').value=t?String(t.fee):'';fxTouched=!!(t&&+t.fx>0&&+t.fx!==1);F('Fx').value=fxTouched?String(t.fx):'';F('Note').value=t?.note||'';
+ F('Date').value=t?.date||today();F('Time').value=t?(t.time||''):nowT();F('Tk').value=t?.tk||tk||'';F('Cur').value=hc();F('Name').value='';delete F('Qty').dataset.auto;F('Qty').value=t?String(t.qty):'';F('Price').value=t?String(t.price):'';F('Fee').value=t?String(t.fee):'';fxTouched=!!(t&&+t.fx>0&&+t.fx!==1);F('Fx').value=fxTouched?String(t.fx):'';F('Note').value=t?.note||'';
  $('#fDel').hidden=!t;$('#fErr').textContent='';syncTrade();$('#tdlg').showModal();if(!t&&isCash(ttype))F('Price').focus();else if(!t&&!tk)F('Tk').focus()}
 function syncTrade(){const tk=F('Tk').value.trim().toUpperCase(),s=st.stocks[tk],dv=ttype==='dividend',cm=isCash(ttype);
  $('#tType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===ttype||(cm&&b.dataset.t==='cash')));
@@ -676,20 +685,20 @@ function syncTrade(){const tk=F('Tk').value.trim().toUpperCase(),s=st.stocks[tk]
  $('#tdTitle').textContent=cm?(ed?'Edit cash entry':'Cash in or out'):(ed?'Edit trade':'New trade');$('#fSave').textContent=cm?'Save':'Save trade';
  ['#lTk','#lQty','#lFee'].forEach(x=>$(x).hidden=cm);
  if(cm){$('#lName').hidden=$('#lCur').hidden=$('#lFx').hidden=true;const W=ttype==='deposit'?'Deposit':'Withdrawal',a=num(F('Price').value),T=C.T,rw=(x,y,k='')=>`<div class="rw"><span>${x}</span><b class="${k}">${y}</b></div>`;
-  $('#lDate').firstChild.textContent=W+' date';$('#lTime').firstChild.textContent=W+' time';$('#lPrice').firstChild.textContent='Amount (NOK)';F('Note').placeholder=ttype==='deposit'?'Where the money came from':'What the money is for';$('#fErr').textContent='';
-  let o='';if(st.sample||!T.hasCash)o='<span class="mute">Your cash left is worked out from your deposits, withdrawals, trades and dividends.</span>';else{o+=rw('Cash left now',money(T.cashN,'NOK'),T.cashN<0?'dn':'');if(a>0&&!ed){const af=T.cashN+(ttype==='deposit'?a:-a);o+=rw('Cash left after this',money(af,'NOK'),af<0?'dn':'')}}
+  $('#lDate').firstChild.textContent=W+' date';$('#lTime').firstChild.textContent=W+' time';$('#lPrice').firstChild.textContent=`Amount (${hc()})`;F('Note').placeholder=ttype==='deposit'?'Where the money came from':'What the money is for';$('#fErr').textContent='';
+  let o='';if(st.sample||!T.hasCash)o='<span class="mute">Your cash left is worked out from your deposits, withdrawals, trades and dividends.</span>';else{o+=rw('Cash left now',money(T.cashN,C.HM),T.cashN<0?'dn':'');if(a>0&&!ed){const af=T.cashN+(ttype==='deposit'?a:-a);o+=rw('Cash left after this',money(af,C.HM),af<0?'dn':'')}}
   $('#fSum').innerHTML=o;return}
  F('Note').placeholder='Why you made this trade';
  $('#lName').hidden=$('#lCur').hidden=!!s;const c=s?s.cur:F('Cur').value;
- const W={buy:'Buy',sell:'Sell',dividend:'Payout'}[ttype];$('#lDate').firstChild.textContent=W+' date';$('#lTime').firstChild.textContent=W+' time';$('#lQty').firstChild.textContent=dv?'Shares held':'Shares';$('#lPrice').firstChild.textContent=(dv?'Dividend per share':'Price per share')+` (${c})`;$('#lFee').firstChild.textContent=(dv?'Tax withheld':'Commission')+` (${c})`;$('#lFx').hidden=c==='NOK';$('#lFx').firstChild.textContent=`1 ${c} in NOK on this date`;if(c!=='NOK'&&!fxTouched)F('Fx').value=String(st.prefs.rates[c]);const fxv=c==='NOK'?1:num(F('Fx').value)||st.prefs.rates[c];
+ const W={buy:'Buy',sell:'Sell',dividend:'Payout'}[ttype];$('#lDate').firstChild.textContent=W+' date';$('#lTime').firstChild.textContent=W+' time';$('#lQty').firstChild.textContent=dv?'Shares held':'Shares';$('#lPrice').firstChild.textContent=(dv?'Dividend per share':'Price per share')+` (${c})`;$('#lFee').firstChild.textContent=(dv?'Tax withheld':'Commission')+` (${c})`;$('#lFx').hidden=c===hc();$('#lFx').firstChild.textContent=`1 ${c} in ${hc()} on this date`;if(c!==hc()&&!fxTouched)F('Fx').value=String(st.prefs.rates[c]);const fxv=c===hc()?1:num(F('Fx').value)||st.prefs.rates[c];
  if(dv&&s&&!st.sample&&!F('Qty').value&&!ed){F('Qty').value=qf(held(tk)).replace(/,/g,'');F('Qty').dataset.auto='1'}
  const q=num(F('Qty').value),p=num(F('Price').value);
  if(!feeTouched){F('Fee').value=!dv&&q>0&&p>0?(Math.round(Math.max(st.prefs.min[c],q*p*st.prefs.pct/100)*100)/100).toString():dv?'0':''}
  $('#fErr').textContent='';const f=num(F('Fee').value)||0,h=s&&!st.sample?C.H[tk]:null,rw=(a,b,k='')=>`<div class="rw"><span>${a}</span><b class="${k}">${b}</b></div>`;let o='';
  if(h&&h.sh>0)o+=rw('You hold',`${qf(h.sh)} at ${money(h.avg,c)} avg`);
- if(q>0&&p>0){if(ttype==='buy')o+=rw('You pay',money(q*p+f,c))+(c!=='NOK'?rw('In NOK at this rate',money((q*p+f)*fxv,'NOK')):'');
-  else if(ttype==='sell'){o+=rw('You receive',money(q*p-f,c));if(h&&h.sh>0&&q>h.sh+1e-9)o+=rw('More than you hold',qf(h.sh)+' shares','dn');else if(h&&h.sh>0){const g=q*p-f-h.avg*Math.min(q,h.sh);o+=rw('Gain on this sale',`${money(g,c,2,true)} (${pc(g/(h.avg*Math.min(q,h.sh)))})`,cls(g));if(c!=='NOK'){const q2=Math.min(q,h.sh),cN=h.costN*q2/h.sh,gN=(q*p-f)*fxv-cN;o+=rw('Gain in NOK, with currency',`${money(gN,'NOK',2,true)} (${pc(gN/cN)})`,cls(gN))}}}
-  else o+=rw('Net payout',money(q*p-f,c),'up')+(f>0?rw('Tax rate',pc(f/(q*p),false)):'')+(c!=='NOK'?rw('Net payout in NOK',money((q*p-f)*fxv,'NOK')):'')}
+ if(q>0&&p>0){if(ttype==='buy')o+=rw('You pay',money(q*p+f,c))+(c!==hc()?rw(`In ${hc()} at this rate`,money((q*p+f)*fxv,hc())):'');
+  else if(ttype==='sell'){o+=rw('You receive',money(q*p-f,c));if(h&&h.sh>0&&q>h.sh+1e-9)o+=rw('More than you hold',qf(h.sh)+' shares','dn');else if(h&&h.sh>0){const g=q*p-f-h.avg*Math.min(q,h.sh);o+=rw('Gain on this sale',`${money(g,c,2,true)} (${pc(g/(h.avg*Math.min(q,h.sh)))})`,cls(g));if(c!==hc()){const q2=Math.min(q,h.sh),cN=h.costN*q2/h.sh,gN=(q*p-f)*fxv-cN;o+=rw(`Gain in ${hc()}, with currency`,`${money(gN,hc(),2,true)} (${pc(gN/cN)})`,cls(gN))}}}
+  else o+=rw('Net payout',money(q*p-f,c),'up')+(f>0?rw('Tax rate',pc(f/(q*p),false)):'')+(c!==hc()?rw(`Net payout in ${hc()}`,money((q*p-f)*fxv,hc())):'')}
  $('#fSum').innerHTML=o||'<span class="mute">Fill in shares and price to see the totals.</span>'}
 $('#cType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ttype=b.dataset.k;syncTrade()});
 $('#tType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=isCash(ttype);ttype=b.dataset.t==='cash'?(was?ttype:'deposit'):b.dataset.t;if(was!==isCash(ttype)&&!ed)F('Price').value='';if(!feeTouched)F('Fee').value='';if(ttype!=='dividend'&&!ed&&F('Qty').dataset.auto){F('Qty').value='';delete F('Qty').dataset.auto}syncTrade()});
@@ -699,12 +708,12 @@ F('Fee').addEventListener('input',()=>{feeTouched=true;syncTrade()});
 F('Fx').addEventListener('input',()=>{fxTouched=true;syncTrade()});
 $('#tf').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('#fErr').textContent=m};
  const tk=F('Tk').value.trim().toUpperCase(),date=F('Date').value,q=num(F('Qty').value),p=num(F('Price').value),f=F('Fee').value.trim()===''?0:num(F('Fee').value);
- if(isCash(ttype)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Pick a date.');const tc=F('Time').value.trim();if(tc&&!TM.test(tc))return err('Enter a time like 09:30, or leave it empty.');if(!(p>0))return err('Enter the amount in NOK.');
+ if(isCash(ttype)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Pick a date.');const tc=F('Time').value.trim();if(tc&&!TM.test(tc))return err('Enter a time like 09:30, or leave it empty.');if(!(p>0))return err(`Enter the amount in ${hc()}.`);
   if(st.sample)leaveSample();const t={id:ed?.id||nid(),date,time:tc,tk:'',type:ttype,qty:1,price:p,fee:0,note:F('Note').value.trim(),at:ed?.at||Date.now()};upsertT(t);
-  $('#tdlg').close();toast(ed?'Entry updated':`${ttype==='deposit'?'Deposit':'Withdrawal'} of ${money(p,'NOK')} saved`);await persist([{k:'t',id:t.id,v:t}]);return}
+  $('#tdlg').close();toast(ed?'Entry updated':`${ttype==='deposit'?'Deposit':'Withdrawal'} of ${money(p,hc())} saved`);await persist([{k:'t',id:t.id,v:t}]);return}
  if(!/^[A-Z0-9][A-Z0-9._:~+@-]{0,19}$/.test(tk))return err('Enter a ticker, like EQNR or AAPL.');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Pick a date.');const tm=F('Time').value.trim();if(tm&&!TM.test(tm))return err('Enter a time like 09:30, or leave it empty.');
- if(!(q>0))return err('Enter the number of shares.');if(!(p>0))return err(ttype==='dividend'?'Enter the dividend per share.':'Enter the price per share.');if(!(f>=0))return err('The fee must be zero or more.');const tc=(st.stocks[tk]||{}).cur||F('Cur').value,fxv=tc==='NOK'?1:num(F('Fx').value);if(!(fxv>0))return err(`Enter the exchange rate: how many NOK 1 ${tc} cost on this date.`);
+ if(!(q>0))return err('Enter the number of shares.');if(!(p>0))return err(ttype==='dividend'?'Enter the dividend per share.':'Enter the price per share.');if(!(f>=0))return err('The fee must be zero or more.');const tc=(st.stocks[tk]||{}).cur||F('Cur').value,fxv=tc===hc()?1:num(F('Fx').value);if(!(fxv>0))return err(`Enter the exchange rate: how many ${hc()} 1 ${tc} cost on this date.`);
  if(ttype==='sell'){if(st.sample)return err(`The example holdings aren't yours. Log your own buy of ${tk} first, then the sale.`);const h=held(tk,ed?.id);if(q>h+1e-9)return err(h?`You only hold ${qf(h)} shares of ${tk}.`:`You hold no ${tk} shares to sell.`)}
  const known=st.stocks[tk];if(st.sample)leaveSample();
  const ops=[];let s=st.stocks[tk];
@@ -720,7 +729,7 @@ let sTk=null;
 function openStock(tk){const s=st.stocks[tk];if(!s)return;sTk=tk;const h=C.H[tk],c=s.cur,tr=sorted().filter(t=>t.tk===tk).reverse();
  $('#sTitle').textContent=`${s.tk} · ${s.name}`;$('#sName').value=s.name;$('#sPrice').value=n2(+s.price||0);$('#sCur').value=c;$('#sCur').disabled=tr.length>0;$('#sNote').value=s.note||'';$('#lSPrice').firstChild.textContent=`Current price (${c})`;
  const b=(l,v,k='')=>`<div>${l}<b class="${k}">${v}</b></div>`;
- $('#sStats').innerHTML=h?b('Shares',qf(h.sh))+b('Avg cost',h.sh?money(h.avg,c):'—')+b('Return',h.sh?pc(h.unp):'—',cls(h.unD))+(c!=='NOK'&&h.sh?b(`Price return in ${c}`,pc(h.unpNat),cls(h.unNat))+b('Currency effect',money(h.fxD,cur(),0,true),cls(h.fxD)):'')+b('Realized',money(h.real,c,2,true),cls(h.real))+b('Dividends',money(h.div,c)):b('Shares','0');
+ $('#sStats').innerHTML=h?b('Shares',qf(h.sh))+b('Avg cost',h.sh?money(h.avg,c):'—')+b('Return',h.sh?pc(h.unp):'—',cls(h.unD))+(c!==C.HM&&h.sh?b(`Price return in ${c}`,pc(h.unpNat),cls(h.unNat))+b('Currency effect',money(h.fxD,cur(),0,true),cls(h.fxD)):'')+b('Realized',money(h.real,c,2,true),cls(h.real))+b('Dividends',money(h.div,c)):b('Shares','0');
  $('#sTrades').innerHTML=tr.length?tr.map(t=>`<div><span>${fd(t.date)}${t.time?' '+esc(t.time):''} <span class="badge b-${esc(t.type)}">${esc(t.type)}</span></span><span>${qf(+t.qty)} × ${money(+t.price,c)}${t.note?` <span class="mute">${esc(t.note)}</span>`:''}</span></div>`).join(''):'<p class="mute">No trades for this stock.</p>';
  $('#sDel').hidden=tr.length>0;$('#sdlg').showModal()}
 $('#sf').addEventListener('submit',e=>{e.preventDefault();const s=st.stocks[sTk];if(!s)return;const p=num($('#sPrice').value);
@@ -749,6 +758,7 @@ $('#firstTrade').addEventListener('click',()=>openTrade());
 $('#tryEx').addEventListener('click',showExample);
 ['#guideHero','#guideLink','#guideSetup'].forEach(x=>$(x).addEventListener('click',()=>openGuide(0)));
 $('#curSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.prefs.cur=b.dataset.c;savePrefs('cur');render()});
+$('#homeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||(st.trades.length&&!st.sample)||b.dataset.h===st.prefs.home)return;setHome(b.dataset.h);render();toast(`Home currency set to ${b.dataset.h}`)});
 $('#startEmpty').addEventListener('click',()=>{leaveSample();render();toast('Example cleared')});
 $('#hbody').addEventListener('click',e=>{const b=e.target.closest('.stk');if(b)openStock(b.dataset.tk)});
 $('#hbody').addEventListener('change',e=>{const i=e.target.closest('.pin');if(!i)return;const s=st.stocks[i.dataset.tk],v=num(i.value);if(!s)return;if(!(v>0)){i.value=n2(s.price);return}if(v!==+s.price){i.blur();putStock({...s,price:v});snapToday()}});
@@ -762,9 +772,9 @@ $('#yCopy').addEventListener('click',async()=>{const o=C.Y[yPick];if(!o){toast('
  const L=[`Stock journal ${yPick}, amounts in ${cur()}`,'',`Gains\t${f(o.gain)}`,`Losses\t${f(o.loss)}`,`Net from sales\t${f(o.gain+o.loss)}`,`Dividends, gross\t${f(o.divG)}`,`Tax withheld\t${f(o.tax)}`,`Commission\t${f(o.fees)}`,'','Sales','Date\tStock\tShares\tSold for\tCost\tGain or loss',...C.S.filter(x=>x.yr===yPick).map(x=>[x.d,x.tk,x.q,f(x.pr),f(x.cost),f(x.g)].join('\t')),'','Dividends','Stock\tPayouts\tGross\tTax withheld\tNet',...yDivs(yPick).map(x=>[x.tk,x.n,f(x.g),f(x.t),f(x.g-x.t)].join('\t'))];
  try{await navigator.clipboard.writeText(L.join('\n'));toast(`${yPick} copied. Paste it into a spreadsheet or a note.`)}catch(e){toast("Couldn't copy here.")}});
 const pset=(id,fn,key)=>$(id).addEventListener('change',e=>{const v=num(e.target.value);if(v>=0&&fn(v)!==false){savePrefs(key);render()}else renderSetup()});
-pset('#rUSD',v=>{if(!(v>0))return false;st.prefs.rates.USD=v;snapToday()},'rates');pset('#rEUR',v=>{if(!(v>0))return false;st.prefs.rates.EUR=v;snapToday()},'rates');pset('#pPct',v=>{st.prefs.pct=v},'pct');CURS.forEach(c=>pset('#m'+c,v=>{st.prefs.min[c]=v},'min'));
+CURS.forEach(c=>pset('#r'+c,v=>{if(!(v>0)||c===st.prefs.home)return false;st.prefs.rates[c]=v;snapToday()},'rates'));pset('#pPct',v=>{st.prefs.pct=v},'pct');CURS.forEach(c=>pset('#m'+c,v=>{st.prefs.min[c]=v},'min'));
 const CSVH=['date','time','type','ticker','name','currency','shares','price','fee','fx','note'];
-const toCSV=()=>{const q=v=>{v=String(v??'');return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return[CSVH.join(','),...sorted().map(t=>{if(isCash(t.type))return[t.date,t.time||'',t.type,'','','NOK','',t.price,'','',t.note].map(q).join(',');const s=st.stocks[t.tk]||{};return[t.date,t.time||'',t.type,t.tk,s.name||t.tk,s.cur||'NOK',t.qty,t.price,t.fee,t.fx||'',t.note].map(q).join(',')})].join('\n')};
+const toCSV=()=>{const q=v=>{v=String(v??'');return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return[CSVH.join(','),...sorted().map(t=>{if(isCash(t.type))return[t.date,t.time||'',t.type,'','',hc(),'',t.price,'','',t.note].map(q).join(',');const s=st.stocks[t.tk]||{};return[t.date,t.time||'',t.type,t.tk,s.name||t.tk,s.cur||hc(),t.qty,t.price,t.fee,t.fx||'',t.note].map(q).join(',')})].join('\n')};
 $('#cpBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(toCSV());toast('CSV copied. Paste it into a spreadsheet or a file.')}catch(e){toast("Couldn't copy here.")}});
 $('#dlBtn').addEventListener('click',async()=>{if(await saveFile('stock-journal-'+today()+'.csv',toCSV(),'text/csv'))toast('CSV saved')});
 function parseCSV(x){const rows=[];let r=[],f='',qd=false;for(let i=0;i<x.length;i++){const c=x[i];if(qd){if(c==='"'){if(x[i+1]==='"'){f+='"';i++}else qd=false}else f+=c}else if(c==='"')qd=true;else if(c===','||c===';'){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&x[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(r=>r.some(v=>v.trim()))}
@@ -774,7 +784,7 @@ $('#imp').addEventListener('change',async e=>{const file=e.target.files[0];e.tar
  for(const r of rows){const tk=g(r,'ticker').toUpperCase(),ty=g(r,'type').toLowerCase().replace(/^div.*/,'dividend').replace(/^withdraw.*/,'withdrawal'),q=num(g(r,'shares')),p=num(g(r,'price')),f=num(g(r,'fee'))||0,d=g(r,'date');
   if(isCash(ty)){if(!(p>0)||!/^\d{4}-\d{2}-\d{2}$/.test(d)){bad++;continue}const tmc=g(r,'time');tr.push({id:nid()+tr.length,date:d,time:/^\d{1,2}:\d{2}$/.test(tmc)?tmc.padStart(5,'0'):'',tk:'',type:ty,qty:1,price:p,fee:0,note:g(r,'note'),at:Date.now()+tr.length});continue}
   if(!/^[A-Z0-9][A-Z0-9._:~+@-]{0,19}$/.test(tk)||!['buy','sell','dividend'].includes(ty)||!(q>0)||!(p>0)||!/^\d{4}-\d{2}-\d{2}$/.test(d)){bad++;continue}
-  const tmv=g(r,'time');tr.push({id:nid()+tr.length,date:d,time:/^\d{1,2}:\d{2}$/.test(tmv)?tmv.padStart(5,'0'):'',tk,type:ty,qty:q,price:p,fee:f,...(num(g(r,'fx'))>0?{fx:num(g(r,'fx'))}:{}),note:g(r,'note'),at:Date.now()+tr.length});const c=g(r,'currency').toUpperCase();ns[tk]={tk,name:g(r,'name')||tk,cur:CURS.includes(c)?c:'NOK',price:ty==='dividend'?(ns[tk]?.price||0):p,note:''}}
+  const tmv=g(r,'time');tr.push({id:nid()+tr.length,date:d,time:/^\d{1,2}:\d{2}$/.test(tmv)?tmv.padStart(5,'0'):'',tk,type:ty,qty:q,price:p,fee:f,...(num(g(r,'fx'))>0?{fx:num(g(r,'fx'))}:{}),note:g(r,'note'),at:Date.now()+tr.length});const c=g(r,'currency').toUpperCase();ns[tk]={tk,name:g(r,'name')||tk,cur:CURS.includes(c)?c:hc(),price:ty==='dividend'?(ns[tk]?.price||0):p,note:''}}
  if(!tr.length){toast('No rows could be read from that file.');return}
  if(st.sample)leaveSample();const ops=[];for(const tk in ns)if(!st.stocks[tk]){st.stocks[tk]=ns[tk];ops.push({k:'s',id:tk,v:ns[tk]})}
  tr.forEach(t=>{upsertT(t);ops.push({k:'t',id:t.id,v:t})});toast(`Imported ${tr.length} ${tr.length===1?'entry':'entries'}${bad?`, skipped ${bad} rows`:''}`);await persist(ops)});
@@ -823,21 +833,21 @@ $('#rst').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 
 /* ---------- calculators ---------- */
 const CALCS=[
- {id:'bu',t:'Shares for your money',d:'Enter the share price and how much you want to invest. Set commission to 0 if your broker charges none.',f:[['p','Share price',262.4,1],['m','Money to invest',10000,1],['c','Commission %',.05],['f','Minimum fee',29,1]],
+ {id:'bu',t:'Shares for your money',d:'Enter the share price and how much you want to invest. Set commission to 0 if your broker charges none.',f:[['p','Share price',262.4,1],['m','Money to invest',10000,1],['c','Commission %',.05],['f','Minimum fee',2.5,1]],
   run:v=>{const r=v.c/100,full=v.m/(1+r),spend=full*r>=v.f?full:v.m-v.f;if(!(spend>0))return{cap:'Whole shares you can buy',big:'0 shares',k:'',rows:[['The minimum fee is more than the money','']],sum:''};const ex=spend/v.p,n=Math.floor(ex+1e-9),cost=n?n*v.p+Math.max(v.f,n*v.p*r):0;return{cap:'Whole shares you can buy',big:`${qf(n)} share${n===1?'':'s'}`,k:'up',rows:[['Cost with commission',money(cost)],['Money left over',money(v.m-cost)],['All the money, in fractional shares',`${N4.format(ex)} shares`],['Commission on all the money',money(v.m-spend)]],sum:`(${n2(v.m)} − ${n2(v.m-spend)} commission) ÷ ${n2(v.p)} = ${N4.format(ex)}`}}},
- {id:'pl',t:'Profit on a trade',d:'Net result after commission on both sides, and where you break even.',f:[['q','Shares',37],['b','Buy price',262.4,1],['s','Sell price',290,1],['bf','Buy commission',29,1],['sf','Sell commission',29,1]],
+ {id:'pl',t:'Profit on a trade',d:'Net result after commission on both sides, and where you break even.',f:[['q','Shares',37],['b','Buy price',262.4,1],['s','Sell price',290,1],['bf','Buy commission',2.5,1],['sf','Sell commission',2.5,1]],
   run:v=>{const cost=v.q*v.b+v.bf,g=v.q*v.s-v.sf-cost;return{cap:'Net profit',big:money(g,cur(),2,true),k:cls(g),rows:[['Return on cost',pc(g/cost)],['Break-even sell price',money((cost+v.sf)/v.q)],['Commission, both sides',money(v.bf+v.sf)]],sum:`${qf(v.q)} × ${n2(v.s)} − ${n2(v.sf)} − (${qf(v.q)} × ${n2(v.b)} + ${n2(v.bf)})`}}},
- {id:'tg',t:'Price needed for a target',d:'The sell price that gives your target return after fees.',f:[['q','Shares',37],['b','Buy price',262.4,1],['bf','Buy commission',29,1],['sf','Sell commission',29,1],['r','Target return %',15]],
+ {id:'tg',t:'Price needed for a target',d:'The sell price that gives your target return after fees.',f:[['q','Shares',37],['b','Buy price',262.4,1],['bf','Buy commission',2.5,1],['sf','Sell commission',2.5,1],['r','Target return %',15]],
   run:v=>{const cost=v.q*v.b+v.bf,s=(cost*(1+v.r/100)+v.sf)/v.q;return{cap:'Sell at',big:money(s),k:'',rows:[['Rise from buy price',pc(s/v.b-1)],['Profit at target',money(cost*v.r/100,cur(),2,true)]],sum:`(${n2(cost)} × ${N2.format(1+v.r/100)} + ${n2(v.sf)}) ÷ ${qf(v.q)}`}}},
- {id:'av',t:'Average cost after buying more',d:'What averaging up or down does to your cost per share.',f:[['h','Shares you hold',40],['a','Your average cost',249.23,1],['n','Shares to buy',37],['p','Buy price',262.4,1],['f','Commission',29,1]],
+ {id:'av',t:'Average cost after buying more',d:'What averaging up or down does to your cost per share.',f:[['h','Shares you hold',40],['a','Your average cost',249.23,1],['n','Shares to buy',37],['p','Buy price',262.4,1],['f','Commission',2.5,1]],
   run:v=>{const tot=v.h*v.a+v.n*v.p+v.f,na=tot/(v.h+v.n);return{cap:'New average cost',big:money(na),k:'',rows:[['Total shares',qf(v.h+v.n)],['Total cost',money(tot)],['Change in average',pc(na/v.a-1)]],sum:`(${qf(v.h)} × ${n2(v.a)} + ${qf(v.n)} × ${n2(v.p)} + ${n2(v.f)}) ÷ ${qf(v.h+v.n)}`}}},
  {id:'dv',t:'Dividend yield and payout',d:'Yearly yield at today\'s price and what lands in your account.',f:[['p','Share price',262.4,1],['d','Dividend per share, yearly',15.6,1],['n','Shares',37],['t','Withholding tax %',0]],
   run:v=>{const gr=v.d*v.n,net=gr*(1-v.t/100);return{cap:'Dividend yield',big:pc(v.d/v.p,false,N2),k:'up',rows:[['Payout per year, net',money(net)],['Per month, on average',money(net/12)],['Tax withheld',money(gr-net)]],sum:`${n2(v.d)} ÷ ${n2(v.p)}`}}},
- {id:'cm',t:'Commission on a trade',d:'Your broker fee, and how far the price must move to cover a round trip.',f:[['a','Trade amount',10000,1],['p','Commission %',.05],['m','Minimum fee',29,1]],
+ {id:'cm',t:'Commission on a trade',d:'Your broker fee, and how far the price must move to cover a round trip.',f:[['a','Trade amount',10000,1],['p','Commission %',.05],['m','Minimum fee',2.5,1]],
   run:v=>{const fee=Math.max(v.m,v.a*v.p/100);return{cap:'Fee on this trade',big:money(fee),k:'',rows:[['Share of the trade',pc(fee/v.a,false,N2)],['Buy and sell, total',money(2*fee)],['Rise needed to cover it',pc(2*fee/v.a,false,N2)]],sum:`larger of ${n2(v.m)} and ${n2(v.a)} × ${v.p}%`}}},
- {id:'gr',t:'Growth with monthly saving',d:'Compound growth with a fixed monthly amount, compounded monthly.',f:[['s','Starting amount',50000,1],['m','Monthly saving',2000,1],['r','Yearly return %',7],['y','Years',15]],
+ {id:'gr',t:'Growth with monthly saving',d:'Compound growth with a fixed monthly amount, compounded monthly.',f:[['s','Starting amount',5000,1],['m','Monthly saving',200,1],['r','Yearly return %',7],['y','Years',15]],
   run:v=>{const i=v.r/1200,n=Math.round(v.y*12),k=(1+i)**n,fv=v.s*k+(i?v.m*(k-1)/i:v.m*n),paid=v.s+v.m*n;return{cap:`Value after ${qf(v.y)} years`,big:money(fv,cur(),0),k:'up',split:fv>0?Math.max(0,Math.min(1,paid/fv)):1,rows:[['Paid in',money(paid,cur(),0)],['Growth',money(fv-paid,cur(),0,true)]],sum:'Dark part of the bar is paid in, teal is growth'}}},
- {id:'fx',t:'Currency converter',d:'Uses the exchange rates from Setup.',f:[['a','Amount',1000],['from','From','USD','s'],['to','To','NOK','s']],
+ {id:'fx',t:'Currency converter',d:'Uses the exchange rates from Setup.',f:[['a','Amount',1000],['from','From','USD','s'],['to','To','EUR','s']],
   run:v=>{const r=C.R[v.from]/C.R[v.to];return{cap:`${qf(v.a)} ${v.from} is`,big:money(v.a*r,v.to),k:'',rows:[[`1 ${v.from}`,`${N4.format(r)} ${v.to}`],[`1 ${v.to}`,`${N4.format(1/r)} ${v.from}`]],sum:''}}},
  {id:'rk',t:'Position size by risk',d:'How many shares to buy so a stop-loss costs only the share of your account you choose.',f:[['a','Account size',200000,1],['r','Risk per trade %',1],['e','Entry price',262.4,1],['s','Stop-loss price',240,1]],
   run:v=>{if(!(v.e>v.s))return{cap:'Shares to buy',big:'—',k:'',rows:[['Stop-loss must be below entry','']],sum:''};const risk=v.a*v.r/100,n=Math.floor(risk/(v.e-v.s));return{cap:'Shares to buy',big:qf(n),k:'',rows:[['Money at risk',money(n*(v.e-v.s))],['Position size',money(n*v.e)],['Share of account',pc(n*v.e/v.a,false)]],sum:`${n2(risk)} ÷ (${n2(v.e)} − ${n2(v.s)})`}}}];
