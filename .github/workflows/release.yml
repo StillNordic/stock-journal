@@ -17,7 +17,9 @@ jobs:
           - os: windows-latest
             target: --win
             files: dist/*.exe
-          - os: macos-latest
+          # Intel Mac machine: the Apple-chip ones are often too busy to pick up a job.
+          # It still builds both Mac versions (Apple chip and Intel).
+          - os: macos-15-intel
             target: --mac
             files: dist/*.dmg
           - os: ubuntu-latest
@@ -42,7 +44,9 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publishes whatever built, so one missing system never holds back the others.
+    # Re-running a failed build later adds its download to the same release.
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
