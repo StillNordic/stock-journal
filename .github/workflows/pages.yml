@@ -1,5 +1,7 @@
 # Publishes the browser version (the app/ folder) to GitHub Pages.
 # One-time setup: Settings > Pages > Source: GitHub Actions.
+# While the repository is private this is skipped, since Pages for private
+# repositories needs a paid GitHub plan.
 name: Web version
 
 on:
@@ -19,6 +21,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
