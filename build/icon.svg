@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Stock journal</title>
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="#15171b" stroke="#2c2f36" stroke-width="16"/>
+  <rect x="220" y="539" width="133" height="239" rx="27" fill="#ff6f93"/>
+  <rect x="446" y="379" width="133" height="399" rx="27" fill="#45c0c8"/>
+  <rect x="672" y="246" width="133" height="532" rx="27" fill="#ececef"/>
+</svg>

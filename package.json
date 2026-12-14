@@ -1,0 +1,104 @@
+{
+  "name": "stock-journal",
+  "productName": "Stock journal",
+  "version": "1.2.0",
+  "description": "A private stock journal: log buys, sells, dividends and cash, and see your whole portfolio. Your data stays on your own computer.",
+  "main": "main.js",
+  "author": "Stock journal contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/StillNordic/stock-journal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/StillNordic/stock-journal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/StillNordic/stock-journal/issues"
+  },
+  "private": true,
+  "keywords": [
+    "stocks",
+    "portfolio",
+    "investing",
+    "journal",
+    "dividends",
+    "electron",
+    "local-first"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "app.stockjournal.desktop",
+    "productName": "Stock journal",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "build/icon.ico",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Stock journal",
+      "artifactName": "Stock-Journal-Setup.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.finance",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Stock-Journal-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "synopsis": "A private stock journal",
+      "artifactName": "Stock-Journal-linux-x64.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
