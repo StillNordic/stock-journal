@@ -1,7 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>Stock journal</title>
-  <rect x="100" y="100" width="824" height="824" rx="184" fill="#15171b" stroke="#2c2f36" stroke-width="16"/>
-  <rect x="220" y="539" width="133" height="239" rx="27" fill="#ff6f93"/>
-  <rect x="446" y="379" width="133" height="399" rx="27" fill="#45c0c8"/>
-  <rect x="672" y="246" width="133" height="532" rx="27" fill="#ececef"/>
+  <defs>
+    <linearGradient id="b1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa3bd"/>
+      <stop offset="1" stop-color="#e0386a"/>
+    </linearGradient>
+    <linearGradient id="b2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe6eb"/>
+      <stop offset="1" stop-color="#14929c"/>
+    </linearGradient>
+    <linearGradient id="b3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9dc0ff"/>
+      <stop offset="1" stop-color="#3550d6"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33409a"/>
+      <stop offset="1" stop-color="#151b4d"/>
+    </linearGradient>
+    <filter id="layer" x="-30%" y="-10%" width="160%" height="130%">
+      <feDropShadow dx="-10" dy="6" stdDeviation="14" flood-color="#0b1030" flood-opacity="0.3"/>
+    </filter>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#0b1030" flood-opacity="0.36"/>
+    </filter>
+  </defs>
+
+  <!-- rising bars, layered back to front -->
+  <rect x="430" y="560" width="190" height="344" rx="62" fill="url(#b1)"/>
+  <rect x="600" y="370" width="190" height="534" rx="62" fill="url(#b2)" filter="url(#layer)"/>
+  <rect x="770" y="150" width="190" height="754" rx="62" fill="url(#b3)" filter="url(#layer)"/>
+
+  <!-- letter tile -->
+  <rect x="60" y="316" width="430" height="430" rx="72" fill="url(#plate)" filter="url(#lift)"/>
+  <text x="275" y="531" text-anchor="middle" dominant-baseline="central"
+        font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif"
+        font-weight="700" font-size="300" fill="#ffffff">S</text>
 </svg>
